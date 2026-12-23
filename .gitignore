@@ -1,0 +1,9 @@
+# Musik und Zugangsdaten nie hochladen
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.wav
+.env*

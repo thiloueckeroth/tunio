@@ -1,0 +1,364 @@
+import * as local from './local.js';
+import * as spotify from './spotify.js';
+import * as L from './logic.js';
+import * as speech from './speech.js';
+
+const $ = id => document.getElementById(id);
+const ROUNDS = 10, PER_PLAYER = 5, MAX_PLAYERS = 8, TRIES = 2;
+const set = Object.assign({ source: 'local', category: 'all', seconds: 3, position: 'start', answer: 'choice', mode: 'solo', players: ['Spieler 1', 'Spieler 2'], lang: 'de-DE' }, JSON.parse(localStorage.getItem('settings') || '{}'));
+const save = () => localStorage.setItem('settings', JSON.stringify(set));
+const src = () => set.source === 'spotify' ? spotify : local;
+let cats = [], game = null, catLoad = 0;
+
+function show(screen) { for (const s of ['home', 'play', 'result']) $(s).hidden = s !== screen; scrollTo(0, 0); }
+function message(text = '', error = true) { $('msg').textContent = text; $('msg').className = error ? 'error' : 'info'; $('msg').hidden = !text; }
+const guard = fn => async (...a) => { try { message(); await fn(...a); } catch (e) { console.error(e); message(e.message || String(e)); } };
+
+function button(text, cls, onclick) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = onclick;
+  return b;
+}
+function choices(el, items, current, pick) {
+  el.replaceChildren(...items.map(([value, text]) => {
+    const b = button(text, 'chip', () => { pick(value); save(); renderHome(); });
+    b.setAttribute('aria-pressed', String(value) === String(current));
+    return b;
+  }));
+}
+
+function renderHome() {
+  choices($('sources'), [['local', 'Eigene Musik'], ['spotify', 'Spotify']], set.source, v => { set.source = v; cats = []; refresh(); });
+  choices($('durations'), Object.entries(L.DURATIONS).reverse().map(([s, d]) => [s, `${d.name} · ${s} Sek.`]), set.seconds, v => { set.seconds = +v; });
+  choices($('positions'), Object.entries(L.POSITIONS).map(([k, p]) => [k, p.name]), set.position, v => { set.position = v; });
+  choices($('answerModes'), [['choice', 'Auswahl'], ['pro', 'Profi 🎤']], set.answer, v => { set.answer = v; });
+  choices($('modes'), [['solo', 'Allein'], ['turns', 'Reihum'], ['buzz', 'Buzzer']], set.mode, v => { set.mode = v; });
+  $('proInfo').hidden = set.answer !== 'pro';
+  $('proInfo').textContent = 'Ohne Vorschläge: Rufe die Lösung ins Mikrofon. Doppelte Punkte für den Titel, Bonus mit Interpret.' + (speech.supported ? ' Zur Erkennung geht deine Stimme an den Dienst des Browsers (meist Google oder Apple).' : ' Dieser Browser hat keine Spracherkennung, du kannst aber tippen.');
+  $('playersBox').hidden = set.mode === 'solo';
+  $('modeInfo').textContent = set.mode === 'buzz' ? 'Alle hören dasselbe Lied. Wer zuerst drückt, antwortet.' : `Das Handy geht herum, jeder bekommt bis zu ${PER_PLAYER} eigene Lieder.`;
+  renderPlayers();
+  if (cats.length && !cats.some(c => c.id === set.category)) set.category = cats[0].id;
+  choices($('categories'), cats.map(c => [c.id, c.name + (c.count ? ` (${c.count})` : '')]), set.category, v => { set.category = v; });
+  const sp = set.source === 'spotify', on = spotify.connected();
+  $('localBox').hidden = sp;
+  $('spotifyBox').hidden = !sp;
+  $('spSetup').hidden = on;
+  $('spOn').hidden = !on;
+  $('catBox').hidden = !cats.length;
+  $('start').disabled = !cats.length;
+  $('worth').textContent = `Bis zu ${L.points(set.seconds, set.position, 0, set.answer === 'pro')} Punkte pro Lied`;
+}
+
+function renderPlayers() {
+  $('players').replaceChildren(...set.players.map((name, i) => {
+    const row = document.createElement('div'), input = document.createElement('input');
+    input.type = 'text'; input.maxLength = 16; input.value = name; input.setAttribute('aria-label', `Name von Spieler ${i + 1}`);
+    input.onchange = () => { set.players[i] = input.value.trim() || `Spieler ${i + 1}`; input.value = set.players[i]; save(); };
+    row.append(input);
+    if (set.players.length > 2) {
+      const del = button('✕', 'link', () => { set.players.splice(i, 1); save(); renderPlayers(); });
+      del.setAttribute('aria-label', name + ' entfernen');
+      row.append(del);
+    }
+    return row;
+  }));
+  $('addPlayer').hidden = set.players.length >= MAX_PLAYERS;
+}
+$('addPlayer').onclick = () => {
+  let n = set.players.length + 1;
+  while (set.players.includes('Spieler ' + n)) n++;
+  set.players.push('Spieler ' + n); save(); renderPlayers();
+};
+
+const refresh = guard(async () => {
+  const my = ++catLoad;
+  const all = await local.songs();
+  $('songCount').textContent = all.length ? `${all.length} Lieder auf diesem Gerät` : 'Noch keine Lieder ausgewählt';
+  $('clear').hidden = !all.length;
+  const list = set.source === 'spotify' && !spotify.connected() ? [] : await src().categories();
+  if (my !== catLoad) return;
+  cats = list;
+  renderHome();
+});
+
+$('files').onchange = guard(async e => {
+  const files = [...e.target.files];
+  const r = await local.addFiles(files, (i, n) => message(`Lese Lied ${i} von ${n} …`, false));
+  e.target.value = '';
+  await refresh();
+  message(`${r.added} Lieder übernommen.` + (r.skipped.length ? ` ${r.skipped.length} Dateien sind keine Musik.` : ''), false);
+});
+$('clear').onclick = guard(async () => { if (confirm('Alle Lieder aus dem Spiel entfernen? Deine Originaldateien bleiben erhalten.')) { await local.clear(); await refresh(); } });
+
+$('redirect').textContent = spotify.redirectUri();
+$('clientId').value = spotify.clientId() || '';
+$('connect').onclick = guard(async () => {
+  const id = $('clientId').value.trim();
+  if (!/^[0-9a-f]{32}$/i.test(id)) throw new Error('Die Client-ID besteht aus 32 Zeichen (Ziffern und a bis f).');
+  spotify.clientId(id);
+  await spotify.login();
+});
+$('disconnect').onclick = () => { spotify.logout(); cats = []; refresh(); };
+
+$('start').onclick = guard(async () => {
+  spotify.unlock();
+  $('start').disabled = true;
+  message('Lieder werden geladen …', false);
+  try {
+    const cat = cats.find(c => c.id === set.category);
+    const { tracks, decoys } = await src().loadTracks(cat);
+    const pool = L.unique(tracks);
+    if (!pool.length) throw new Error('In dieser Rubrik wurden keine Lieder gefunden.');
+    if (L.unique([...tracks, ...decoys]).length < 4) throw new Error('Für vier Antworten braucht das Spiel mindestens 4 verschiedene Lieder.');
+    await src().prepare(pool[0]);
+    const names = set.mode === 'solo' ? ['Du'] : set.players;
+    let total = set.mode === 'turns' ? PER_PLAYER * names.length : ROUNDS;
+    total = Math.min(total, pool.length);
+    if (set.mode === 'turns') {
+      total -= total % names.length; // gleich viele Lieder fuer alle
+      if (!total) throw new Error('In dieser Rubrik gibt es weniger Lieder als Spieler.');
+    }
+    const order = L.shuffle(pool);
+    game = { src: src(), seconds: set.seconds, position: set.position, pro: set.answer === 'pro', mode: set.mode, name: cat.name, tracks, decoys,
+      queue: order.slice(0, total), spare: order.slice(total), i: 0, total, players: names.map(name => ({ name, score: 0, right: 0 })) };
+    message();
+    show('play');
+    await round();
+  } finally { $('start').disabled = false; }
+});
+
+// Zustand je Lied: who = Index des Antwortenden (null: Buzzer offen), out = wer schon falsch lag
+async function round() {
+  const g = game, t = g.track = g.queue[g.i];
+  Object.assign(g, { plays: 0, tries: 0, done: false, busy: false, ready: false, out: new Set(), lastWrong: null, listening: false });
+  g.who = g.mode === 'buzz' ? null : g.mode === 'turns' ? g.i % g.players.length : 0;
+  $('progress').textContent = `${g.name} · Lied ${g.i + 1} von ${g.total}`;
+  $('answer').hidden = true;
+  $('heard').textContent = ''; $('typed').value = '';
+  $('answers').replaceChildren(...(g.pro ? [] : L.options(t, g.tracks, g.decoys)).map(o => {
+    const b = button(L.label(o), 'answer', () => pickOption(o, b));
+    b.dataset.id = o.id;
+    return b;
+  }));
+  $('buzzers').replaceChildren(...(g.mode === 'buzz' ? g.players : []).map((p, i) => button('', 'buzzer', () => buzz(i))));
+  renderPlay();
+  try {
+    await g.src.prepare(t);
+  } catch (e) {
+    if (g !== game) return;
+    message(`${e.message} Lied übersprungen.`);
+    if (g.spare.length) g.queue[g.i] = g.spare.pop();
+    else {
+      g.queue.splice(g.i, 1); g.total--;
+      if (g.mode === 'turns') g.total = Math.max(g.i, g.total - g.total % g.players.length);
+    }
+    return g.i < g.total ? round() : finish();
+  }
+  if (g !== game) return;
+  g.ready = true;
+  renderPlay();
+}
+
+const now = g => L.points(g.seconds, g.position, Math.max(0, g.plays - 1), g.pro);
+
+function renderPlay() {
+  const g = game, multi = g.mode !== 'solo', open = g.who === null, can = g.plays > 0 && !g.done && !open;
+  $('score').textContent = multi ? '' : g.players[0].score + ' Punkte';
+  $('turn').hidden = !multi;
+  $('turn').textContent = g.done ? '' : open ? (g.plays ? 'Wer weiß es?' : 'Finger an die Buzzer!') : g.players[g.who].name + (g.mode === 'buzz' ? ' antwortet' : ' ist dran');
+  $('board').hidden = g.mode !== 'turns' && !(g.mode === 'buzz' && g.done);
+  $('board').replaceChildren(...g.players.map((p, i) => {
+    const s = document.createElement('span');
+    s.textContent = `${p.name}: ${p.score}`; s.className = i === g.who ? 'now' : '';
+    return s;
+  }));
+  $('playClip').disabled = !g.ready || g.busy || g.done || g.listening || (g.mode === 'buzz' && !open);
+  $('playClip').textContent = g.plays ? '↻ Noch einmal' : '▶ Abspielen';
+  $('hint').textContent = !g.ready ? 'Lied wird geladen …' : `${g.seconds} Sek. · ${L.POSITIONS[g.position].name} · ` +
+    (g.plays ? `jetzt ${now(g)} Punkte, nach Wiederholung ${L.points(g.seconds, g.position, g.plays, g.pro)}` : `${now(g)} Punkte`);
+  $('buzzers').hidden = g.mode !== 'buzz' || g.done || !open;
+  [...$('buzzers').children].forEach((b, i) => {
+    b.textContent = `${g.players[i].name} · ${g.players[i].score}`;
+    b.disabled = !g.plays || !open || g.out.has(i);
+  });
+  $('answers').hidden = g.pro || (open && !g.done);
+  $('answers').querySelectorAll('button').forEach(b => { b.disabled = !can || b.classList.contains('wrong'); });
+  $('proBox').hidden = !g.pro || open || g.done;
+  $('mic').hidden = !speech.supported;
+  $('mic').disabled = !can;
+  $('mic').textContent = g.listening ? '● Ich höre zu … (fertig)' : '🎤 Lösung sagen';
+  $('mic').classList.toggle('on', g.listening);
+  $('typed').disabled = $('send').disabled = !can || g.listening;
+  choices($('langs'), [['de-DE', 'Deutsch'], ['en-US', 'Englisch']], set.lang, v => { set.lang = v; renderPlay(); });
+  $('langs').hidden = !speech.supported;
+  $('giveUp').hidden = g.done || !g.plays || (!g.pro && !open);
+  $('giveUp').textContent = open ? 'Keiner weiß es: auflösen' : 'Weiß ich nicht';
+}
+
+$('playClip').onclick = guard(async () => {
+  const g = game, t = g.track;
+  if (g.busy || g.done) return;
+  spotify.unlock();
+  g.busy = true;
+  $('playClip').disabled = true;
+  try {
+    await g.src.playClip(t, L.clipStart(g.position, t.duration, g.seconds), g.seconds, () => {
+      if (g !== game || g.track !== t || g.done) return;
+      g.plays++;
+      $('disc').classList.add('on');
+      renderPlay();
+    });
+  } finally {
+    if (g === game && g.track === t) {
+      g.busy = false;
+      $('disc').classList.remove('on');
+      renderPlay();
+    }
+  }
+});
+
+function silence() { game.src.stop(); $('disc').classList.remove('on'); }
+
+function buzz(i) {
+  const g = game;
+  if (g.who !== null || g.done || !g.plays || g.out.has(i)) return;
+  g.who = i; g.tries = 0;
+  silence();
+  navigator.vibrate?.(60);
+  $('heard').textContent = ''; $('typed').value = '';
+  renderPlay();
+}
+
+function pickOption(o, b) {
+  if (game.done || game.who === null) return;
+  const ok = o.id === game.track.id;
+  if (!ok) b.classList.add('wrong');
+  ok ? correct(1) : wrong();
+}
+
+// --- Profimodus ---
+$('mic').onclick = guard(async () => {
+  const g = game, t = g.track, who = g.who;
+  if (g.listening) return speech.stop();
+  silence();
+  g.listening = true;
+  $('heard').textContent = '';
+  const valid = () => g === game && g.track === t && g.who === who && !g.done;
+  try {
+    const wait = speech.listen(set.lang, text => { if (valid()) $('heard').textContent = `„${text}“`; }, h => L.judge(h, t).share === 1.5);
+    renderPlay();
+    const heard = await wait;
+    if (!valid() || !heard) return;
+    g.listening = false;
+    if (heard.length) checkText(heard); else $('heard').textContent = 'Nichts verstanden. Bitte noch einmal.';
+  } finally {
+    g.listening = false;
+    if (g === game) renderPlay();
+  }
+});
+$('typeForm').onsubmit = e => {
+  e.preventDefault();
+  const text = $('typed').value.trim();
+  if (text && !game.done && game.plays && game.who !== null) { silence(); checkText([text]); }
+};
+function checkText(heard) {
+  const g = game, r = L.judge(heard, g.track);
+  if (r.share) return correct(r.share, r);
+  g.tries++;
+  if (g.tries < TRIES) {
+    $('heard').textContent = `„${heard[0]}“ passt nicht. Ein Versuch noch.`;
+    $('typed').value = '';
+    return renderPlay();
+  }
+  wrong(heard[0]);
+}
+
+function correct(share, r) {
+  const g = game, p = g.players[g.who], gain = Math.round(now(g) * share);
+  p.score += gain; p.right++; g.lastWrong = null;
+  const what = !r ? '' : r.title && r.artist ? ' Titel und Interpret!' : r.title ? '' : ' Interpret erkannt, halbe Punkte.';
+  reveal(`${g.mode === 'solo' ? 'Richtig!' : p.name + ' hat recht!'} +${gain}${what}`);
+}
+
+function wrong(said) {
+  const g = game, p = g.players[g.who];
+  if (said) g.lastWrong = { who: g.who, said };
+  g.out.add(g.who);
+  if (g.mode === 'buzz' && g.out.size < g.players.length) {
+    g.who = null;
+    message(`${p.name}: leider falsch. Die anderen dürfen weiter raten.`, false);
+    return renderPlay();
+  }
+  reveal(g.mode === 'solo' ? 'Leider falsch' : g.mode === 'buzz' ? 'Niemand hat es erkannt' : p.name + ': leider falsch');
+}
+$('giveUp').onclick = () => {
+  silence(); speech.cancel(); game.listening = false;
+  game.who === null ? reveal('Aufgelöst') : wrong();
+};
+
+// Die Spracherkennung verhoert sich, vor allem bei englischen Titeln: letztes Wort hat die Runde
+$('accept').onclick = () => {
+  const g = game, w = g.lastWrong;
+  if (!w) return;
+  g.lastWrong = null; g.who = w.who;
+  correct(1);
+};
+
+function reveal(text) {
+  const g = game;
+  g.done = true;
+  silence();
+  message();
+  $('answers').querySelectorAll('button').forEach(b => b.classList.toggle('right', b.dataset.id === g.track.id));
+  $('verdict').textContent = text;
+  $('solution').textContent = L.label(g.track) + (g.track.year ? ` (${g.track.year})` : '');
+  $('accept').hidden = !g.lastWrong;
+  if (g.lastWrong) $('accept').textContent = `Verhört („${g.lastWrong.said}“)? ${g.mode === 'solo' ? 'War richtig' : 'Für ' + g.players[g.lastWrong.who].name + ' werten'}`;
+  $('cover').hidden = !g.track.cover;
+  if (g.track.cover) $('cover').src = g.track.cover;
+  $('spLink').hidden = !g.track.link;
+  if (g.track.link) $('spLink').href = g.track.link;
+  $('next').textContent = g.i + 1 < g.total ? 'Nächstes Lied' : 'Ergebnis ansehen';
+  $('answer').hidden = false;
+  renderPlay();
+  $('next').focus();
+}
+
+$('next').onclick = guard(async () => { game.i++; game.i < game.total ? await round() : finish(); });
+
+function finish() {
+  const g = game, solo = g.mode === 'solo';
+  $('ranking').hidden = solo;
+  if (solo) {
+    const p = g.players[0], k = `best_${g.seconds}_${g.position}${g.pro ? '_pro' : ''}`, best = +localStorage.getItem(k) || 0;
+    if (p.score > best) localStorage.setItem(k, p.score);
+    $('finalScore').textContent = p.score + ' Punkte';
+    $('finalText').textContent = `${p.right} von ${g.total} Liedern erkannt`;
+    $('best').textContent = p.score > best ? 'Neuer Rekord für diese Schwierigkeit!' : `Rekord für diese Schwierigkeit: ${best}`;
+  } else {
+    const list = L.ranking(g.players), winners = list.filter(p => p.rank === 1);
+    $('finalScore').textContent = winners.length > 1 ? 'Unentschieden!' : winners[0].name + ' gewinnt!';
+    $('finalText').textContent = $('best').textContent = '';
+    $('ranking').replaceChildren(...list.map(p => {
+      const li = document.createElement('li'), name = document.createElement('span'), pts = document.createElement('strong');
+      name.textContent = `${p.rank}. ${p.name} (${p.right} richtig)`; pts.textContent = p.score;
+      li.append(name, pts);
+      return li;
+    }));
+  }
+  show('result');
+}
+const home = () => { speech.cancel(); game?.src.stop(); game = null; $('disc').classList.remove('on'); message(); show('home'); refresh(); };
+$('quit').onclick = $('home2').onclick = home;
+$('again').onclick = () => { home(); $('start').click(); };
+
+(async () => {
+  renderHome();
+  let err;
+  try { if (await spotify.handleRedirect()) { set.source = 'spotify'; save(); } } catch (e) { err = e; }
+  await refresh();
+  if (err) message(err.message);
+  if (set.source === 'spotify' && spotify.connected()) spotify.connectPlayer().catch(e => message(e.message));
+  navigator.serviceWorker?.register('sw.js').catch(console.warn);
+})();
