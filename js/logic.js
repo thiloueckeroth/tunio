@@ -2,12 +2,13 @@
 export const DURATIONS = { 3: { name: 'Leicht', points: 100 }, 2: { name: 'Mittel', points: 200 }, 1: { name: 'Schwer', points: 300 } };
 export const POSITIONS = { start: { name: 'Anfang', factor: 1 }, middle: { name: 'Mitte', factor: 1.5 }, end: { name: 'Ende', factor: 2 } };
 const END_GAP = 6; // Abstand zum Schluss, weil dort meist nur Stille oder Ausblenden kommt
+const START_GAP = 3; // die ersten Sekunden sind oft nur Rauschen oder Stille
 
 export function clipStart(position, duration, seconds) {
   const last = Math.max(0, duration - seconds);
   if (position === 'middle') return Math.min(last, Math.max(0, duration / 2 - seconds / 2));
   if (position === 'end') return Math.max(0, last - Math.min(END_GAP, last * 0.1));
-  return 0;
+  return Math.min(last, START_GAP);
 }
 
 export const PRO_FACTOR = 2;
