@@ -133,3 +133,6 @@ select.on { background: var(--tanne); color: var(--creme); }
 #play.done #playClip { font-size: 0; }
 #play.done #arm, #play.done #hint, #play.done #turn { display: none; }
 #langs .chip[aria-pressed=true] { background: var(--mint); color: var(--tanne); }
+details { margin: 14px 0 6px; }
+summary { min-height: 32px; cursor: pointer; font-size: .92rem; font-weight: 650; }
+details input { margin-top: 8px; }

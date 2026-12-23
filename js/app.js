@@ -122,11 +122,11 @@ $('files').onchange = guard(async e => {
 $('clear').onclick = guard(async () => { if (confirm('Alle Lieder aus dem Spiel entfernen? Deine Originaldateien bleiben erhalten.')) { await local.clear(); await refresh(); } });
 
 $('redirect').textContent = spotify.redirectUri();
-$('clientId').value = spotify.clientId() || '';
+$('clientId').value = spotify.customClient() || '';
 $('connect').onclick = guard(async () => {
   const id = $('clientId').value.trim();
-  if (!/^[0-9a-f]{32}$/i.test(id)) throw new Error('Die Client-ID besteht aus 32 Zeichen (Ziffern und a bis f).');
-  spotify.clientId(id);
+  if (id && !/^[0-9a-f]{32}$/i.test(id)) throw new Error('Die Client-ID besteht aus 32 Zeichen (Ziffern und a bis f).');
+  spotify.customClient(id || null);
   await spotify.login();
 });
 $('disconnect').onclick = () => { spotify.logout(); cats = []; refresh(); };

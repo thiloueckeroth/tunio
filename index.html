@@ -36,14 +36,13 @@
 
   <div id="spotifyBox" class="box" hidden>
     <div id="spSetup">
-      <p>Einmalig einrichten (Spotify Premium nötig):</p>
-      <ol>
-        <li>Im <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify-Dashboard</a> eine App anlegen, Web API und Web Playback SDK ankreuzen.</li>
-        <li>Als Redirect URI eintragen:<br><code id="redirect"></code></li>
-        <li>Client-ID hier einfügen:</li>
-      </ol>
-      <input id="clientId" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Spotify Client-ID" placeholder="Client-ID">
+      <p>Du brauchst Spotify Premium, und dein Konto muss für Tunio freigeschaltet sein.</p>
       <button id="connect" type="button" class="btn">Mit Spotify verbinden</button>
+      <details>
+        <summary>Eigene Spotify-App verwenden</summary>
+        <p class="small">Nur nötig, wenn du im <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify-Dashboard</a> eine eigene App angelegt hast. Redirect URI:<br><code id="redirect"></code></p>
+        <input id="clientId" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Eigene Spotify Client-ID" placeholder="Eigene Client-ID">
+      </details>
       <p class="small">Nur zum privaten Ausprobieren: Spotifys Regeln erlauben keine Quizspiele.</p>
     </div>
     <div id="spOn"><p>Mit Spotify verbunden</p><button id="disconnect" type="button" class="link">Trennen</button></div>

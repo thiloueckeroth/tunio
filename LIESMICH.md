@@ -14,9 +14,8 @@ Dateien ohne Kopierschutz (MP3, M4A, FLAC, WAV) auswählen. Sie bleiben auf dem 
 Rubriken entstehen aus Genre und Jahr in den Dateien, sonst gilt der Dateiname `Interpret - Titel.mp3`.
 
 ## Spotify
-1. https://developer.spotify.com/dashboard : App anlegen, Web API und Web Playback SDK ankreuzen.
-2. Redirect URI eintragen, genau wie im Spiel angezeigt (am PC `http://127.0.0.1:8765/`).
-3. Client-ID im Spiel einfügen und verbinden. Das Client Secret wird nie gebraucht.
+Die Client-ID ist eingebaut: In Tunio "Spotify" wählen und verbinden.
+Neue Mitspieler vorher im Spotify-Dashboard unter "User Management" freischalten.
 
 Nötig ist Spotify Premium (kein reines Handy-Abo), höchstens 5 freigeschaltete Nutzer.
 Spotifys Regeln untersagen Quizspiele: nur privat ausprobieren, Spotify kann den Zugang sperren.

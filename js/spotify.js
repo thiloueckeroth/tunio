@@ -6,7 +6,10 @@ const SCOPES = 'streaming user-read-email user-read-private user-read-playback-s
 const store = (k, v) => v === undefined ? localStorage.getItem('sp_' + k) : v === null ? localStorage.removeItem('sp_' + k) : localStorage.setItem('sp_' + k, v);
 
 export const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
-export const clientId = v => store('client', v);
+// Kennung der Spotify-App "Tunio". Kein Geheimnis: PKCE braucht kein Client Secret, und nur freigeschaltete Konten kommen hinein.
+const DEFAULT_CLIENT = '1f93894fe7e14079ad7aeade1c0dbe7d';
+export const customClient = v => store('client', v);
+const clientId = () => store('client') || DEFAULT_CLIENT;
 export const connected = () => !!store('refresh');
 export function logout() { ['access', 'refresh', 'exp'].forEach(k => store(k, null)); player?.disconnect(); player = device = null; }
 
