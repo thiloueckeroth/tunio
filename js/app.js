@@ -94,7 +94,9 @@ function renderPlayers() {
   $('players').replaceChildren(...set.players.map((name, i) => {
     const row = document.createElement('div'), input = document.createElement('input');
     input.type = 'text'; input.maxLength = 16; input.value = name; input.setAttribute('aria-label', `Name von Spieler ${i + 1}`);
-    input.onchange = () => { set.players[i] = input.value.trim() || `Spieler ${i + 1}`; input.value = set.players[i]; save(); };
+    // Vorgegebener Name verschwindet beim Antippen und kommt zurueck, wenn das Feld leer bleibt
+    input.onfocus = () => { if (/^Spieler \d+$/.test(input.value)) { input.dataset.old = input.value; input.value = ''; } };
+    input.onchange = input.onblur = () => { set.players[i] = input.value.trim() || input.dataset.old || `Spieler ${i + 1}`; input.value = set.players[i]; save(); };
     row.append(input);
     if (set.players.length > 2) {
       const del = button('✕', 'link', () => { set.players.splice(i, 1); save(); renderPlayers(); });
