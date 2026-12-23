@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tunio</title>
-<meta name="theme-color" content="#1b1533">
+<meta name="theme-color" content="#f6c3cf">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-screen="home">
 <main>
 <p id="msg" role="status" hidden></p>
 
 <section id="home">
-  <h1>Tunio</h1>
+  <h1><svg id="logo" viewBox="0 0 402 104" role="img" aria-label="Tunio"><path class="letters" d="M0 13.5H78M39 13.5V104M104 2V64a28 28 0 0 0 56 0V2M192 104V40a28 28 0 0 1 56 0V104M282 2V104"/><circle cx="350" cy="52" r="51" fill="#17110f"/><g fill="none" stroke="#5a4a45" stroke-width="1.5"><circle cx="350" cy="52" r="44"/><circle cx="350" cy="52" r="37"/><circle cx="350" cy="52" r="30"/></g><circle cx="350" cy="52" r="20" fill="#d1261d"/><circle cx="350" cy="52" r="4" fill="#f6c3cf"/></svg></h1>
   <p class="sub">Erkennst du das Lied nach einer Sekunde?</p>
 
   <div id="catBox" hidden>
     <h2>Welche Musik?</h2>
-    <div id="categories" class="chips"></div>
+    <div id="categories" class="sleeves"></div>
     <div id="decadeBox" hidden><label for="decade">Welches Jahrzehnt?</label><input id="decade" type="text" inputmode="numeric" maxlength="12" placeholder="z. B. 1970" autocomplete="off"></div>
     <div id="listBox" hidden><label for="lists">Oder eigene Playlist</label><select id="lists"></select></div>
   </div>
 
   <h2>Musikquelle</h2>
-  <div id="sources" class="chips"></div>
+  <div id="sources" class="seg"></div>
 
   <div id="localBox" class="box">
     <p id="songCount"></p>
@@ -50,7 +50,7 @@
   </div>
 
   <h2>Wer spielt?</h2>
-  <div id="modes" class="chips"></div>
+  <div id="modes" class="seg"></div>
   <div id="playersBox" class="box" hidden>
     <p id="modeInfo" class="small"></p>
     <div id="players"></div>
@@ -58,13 +58,14 @@
   </div>
 
   <h2>Wie antworten?</h2>
-  <div id="answerModes" class="chips"></div>
+  <div id="answerModes" class="seg"></div>
   <p id="proInfo" class="small" hidden></p>
 
   <h2>Wie lange?</h2>
-  <div id="durations" class="chips"></div>
+  <div id="durations" class="seg"></div>
   <h2>Welche Stelle?</h2>
-  <div id="positions" class="chips"></div>
+  <div id="positions" class="seg"></div>
+  <div id="wave" aria-hidden="true"></div>
 
   <div class="go"><p id="worth"></p><button id="start" type="button" class="btn big">Spiel starten</button></div>
 </section>
@@ -74,14 +75,16 @@
   <p id="progress" class="sub"></p>
   <div id="board" hidden></div>
   <p id="turn" aria-live="polite" hidden></p>
-  <div id="disc" aria-hidden="true"></div>
-  <button id="playClip" type="button" class="btn big"></button>
+  <div id="disc">
+    <button id="playClip" type="button"></button>
+    <svg id="arm" viewBox="0 0 78 170" aria-hidden="true"><path d="M56 22V104L34 142" fill="none" stroke="#fff4ea" stroke-width="6" stroke-linejoin="round"/><path d="M39 134L26 156" stroke="#a3dac0" stroke-width="13"/><circle cx="56" cy="22" r="17" fill="#a3dac0"/><circle cx="56" cy="22" r="7" fill="#12372a"/></svg>
+  </div>
   <p id="hint" class="sub"></p>
   <div id="buzzers" hidden></div>
   <div id="answers"></div>
   <div id="proBox" hidden>
     <button id="mic" type="button" class="btn big"></button>
-    <div id="langs" class="chips" role="group" aria-label="Sprache des Titels"></div>
+    <div id="langs" class="seg" role="group" aria-label="Sprache des Titels"></div>
     <p id="heard" aria-live="polite"></p>
     <form id="typeForm"><input id="typed" type="text" autocomplete="off" spellcheck="false" aria-label="Antwort eintippen" placeholder="oder eintippen"><button id="send" type="submit" class="btn">OK</button></form>
   </div>

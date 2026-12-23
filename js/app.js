@@ -11,7 +11,7 @@ const save = () => localStorage.setItem('settings', JSON.stringify(set));
 const src = () => set.source === 'spotify' ? spotify : local;
 let cats = [], game = null, catLoad = 0;
 
-function show(screen) { for (const s of ['home', 'play', 'result']) $(s).hidden = s !== screen; scrollTo(0, 0); }
+function show(screen) { for (const s of ['home', 'play', 'result']) $(s).hidden = s !== screen; document.body.dataset.screen = screen; document.querySelector('meta[name=theme-color]').content = { home: '#f6c3cf', play: '#12372a', result: '#d1261d' }[screen]; scrollTo(0, 0); }
 function message(text = '', error = true) { $('msg').textContent = text; $('msg').className = error ? 'error' : 'info'; $('msg').hidden = !text; }
 const guard = fn => async (...a) => { try { message(); await fn(...a); } catch (e) { console.error(e); message(e.message || String(e)); } };
 
@@ -30,7 +30,7 @@ function choices(el, items, current, pick) {
 
 function renderHome() {
   choices($('sources'), [['local', 'Eigene Musik'], ['spotify', 'Spotify']], set.source, v => { set.source = v; cats = []; refresh(); });
-  choices($('durations'), Object.entries(L.DURATIONS).reverse().map(([s, d]) => [s, `${d.name} · ${s} Sek.`]), set.seconds, v => { set.seconds = +v; });
+  choices($('durations'), Object.entries(L.DURATIONS).reverse().map(([s, d]) => [s, `${d.name}\n${s} Sek.`]), set.seconds, v => { set.seconds = +v; });
   choices($('positions'), Object.entries(L.POSITIONS).map(([k, p]) => [k, p.name]), set.position, v => { set.position = v; });
   choices($('answerModes'), [['choice', 'Auswahl'], ['pro', 'Profi 🎤']], set.answer, v => { set.answer = v; });
   choices($('modes'), [['solo', 'Allein'], ['turns', 'Reihum'], ['buzz', 'Buzzer']], set.mode, v => { set.mode = v; });
@@ -39,6 +39,7 @@ function renderHome() {
   $('playersBox').hidden = set.mode === 'solo';
   $('modeInfo').textContent = set.mode === 'buzz' ? 'Alle hören dasselbe Lied. Wer zuerst drückt, antwortet.' : `Das Handy geht herum, jeder bekommt bis zu ${PER_PLAYER} eigene Lieder.`;
   renderPlayers();
+  renderWave();
   if (cats.length && !cats.some(c => c.id === set.category)) set.category = 'all';
   choices($('categories'), cats.filter(c => !c.playlist).map(c => [c.id, c.name + (c.count ? ` (${c.count})` : '')]), set.category, v => { set.category = v; });
   $('decadeBox').hidden = set.category !== 'decade';
@@ -62,6 +63,17 @@ function renderHome() {
   $('catBox').hidden = !cats.length;
   $('start').disabled = !cats.length;
   $('worth').textContent = `Bis zu ${L.points(set.seconds, set.position, 0, set.answer === 'pro')} Punkte pro Lied`;
+}
+
+// Zeigt am Lied, welche Stelle gespielt wird und wie lang (nicht massstabsgetreu)
+function renderWave() {
+  const n = 48, len = set.seconds * 3, from = { start: 2, middle: Math.round((n - len) / 2), end: n - len - 2 }[set.position];
+  $('wave').replaceChildren(...Array.from({ length: n }, (_, i) => {
+    const bar = document.createElement('i');
+    bar.style.height = 22 + 70 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .43 + 1)) + '%';
+    if (i >= from && i < from + len) bar.className = 'on';
+    return bar;
+  }));
 }
 
 function renderPlayers() {
@@ -187,6 +199,7 @@ const now = g => L.points(g.seconds, g.position, Math.max(0, g.plays - 1), g.pro
 
 function renderPlay() {
   const g = game, multi = g.mode !== 'solo', open = g.who === null, can = g.plays > 0 && !g.done && !open;
+  $('play').classList.toggle('done', g.done);
   $('score').textContent = multi ? '' : g.players[0].score + ' Punkte';
   $('turn').hidden = !multi;
   $('turn').textContent = g.done ? '' : open ? (g.plays ? 'Wer weiß es?' : 'Finger an die Buzzer!') : g.players[g.who].name + (g.mode === 'buzz' ? ' antwortet' : ' ist dran');
@@ -197,7 +210,7 @@ function renderPlay() {
     return s;
   }));
   $('playClip').disabled = !g.ready || g.busy || g.done || g.listening || (g.mode === 'buzz' && !open);
-  $('playClip').textContent = g.plays ? '↻ Noch einmal' : '▶ Abspielen';
+  $('playClip').textContent = g.plays ? '↻\nNoch mal' : '▶\nAbspielen';
   $('hint').textContent = !g.ready ? 'Lied wird geladen …' : `${g.seconds} Sek. · ${L.POSITIONS[g.position].name} · ` +
     (g.plays ? `jetzt ${now(g)} Punkte, nach Wiederholung ${L.points(g.seconds, g.position, g.plays, g.pro)}` : `${now(g)} Punkte`);
   $('buzzers').hidden = g.mode !== 'buzz' || g.done || !open;
