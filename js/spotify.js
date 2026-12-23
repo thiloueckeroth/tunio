@@ -74,6 +74,9 @@ export async function categories() {
   return [...CATEGORIES, ...(lists?.items || []).filter(Boolean).map(p => ({ id: 'pl:' + p.id, name: '♫ ' + p.name, playlist: p.id }))];
 }
 
+// Hoerspiele, Zwischenstuecke und Karaoke sind keine ratbaren Lieder
+const NO_SONG = /^(kapitel|teil|folge|chapter|intro|outro|skit|interlude)\b|\b(folge|teil|kapitel) \d+|\bskit\b|karaoke/i;
+
 export async function loadTracks(cat) {
   let raw = [];
   if (cat.playlist) {
@@ -83,13 +86,20 @@ export async function loadTracks(cat) {
       if (!page?.next) break;
     }
   } else {
-    // Suche liefert hoechstens 10 Treffer: vier zufaellige Seiten mischen
-    const offsets = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].sort(() => Math.random() - .5).slice(0, 4);
-    const get = (q, offset) => api('/search?' + new URLSearchParams({ q, type: 'track', limit: 10, offset }));
-    for (const [i, offset] of offsets.entries()) {
-      raw.push(...((await get(cat.q[i % cat.q.length], offset))?.tracks?.items || []));
+    // Suche liefert hoechstens 10 Treffer: mehrere zufaellige Seiten mischen
+    const get = async (q, offset) => (await api('/search?' + new URLSearchParams({ q, type: 'track', limit: 10, offset })))?.tracks?.items || [];
+    const mix = list => [...list].sort(() => Math.random() - .5);
+    const plain = s => s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '');
+    if (cat.artists) {
+      // Die Suche nimmt es mit Namen nicht genau: nur Lieder behalten, an denen der Interpret beteiligt ist
+      raw = (await Promise.all(mix(cat.artists).slice(0, 8).map(async a =>
+        (await get(`artist:"${a}"`, 0)).filter(t => t?.artists?.some(x => plain(x.name).includes(plain(a))))))).flat();
+    } else {
+      const offsets = mix([0, 10, 20, 30, 40, 50, 60, 70, 80, 90]).slice(0, 6);
+      raw = (await Promise.all(offsets.map((offset, i) => get(cat.q[i % cat.q.length], offset)))).flat();
     }
-    if (raw.length < 10) for (const q of cat.q) raw.push(...((await get(q, 0))?.tracks?.items || []));
+    if (raw.length < 10 && cat.q) raw.push(...(await Promise.all(cat.q.map(q => get(q, 0)))).flat());
+    raw = raw.filter(t => t && !NO_SONG.test(t.name));
   }
   const tracks = [...new Map(raw.map(toTrack).filter(Boolean).map(t => [t.id, t])).values()];
   return { tracks, decoys: tracks };
@@ -106,7 +116,7 @@ export function connectPlayer() {
       player.addListener('ready', e => { device = e.device_id; clearTimeout(timer); ok(); });
       player.addListener('not_ready', () => { device = null; });
       const fail = text => e => { clearTimeout(timer); lastError = new Error(text + ' ' + (e?.message || '')); no(lastError); };
-      player.addListener('initialization_error', fail('Dieser Browser wird von Spotify nicht unterstützt.'));
+      player.addListener('initialization_error', fail('Dieser Browser kann Spotify nicht abspielen. Bitte Tunio in Chrome, Edge oder Safari öffnen.'));
       player.addListener('authentication_error', fail('Bitte Spotify neu verbinden.'));
       player.addListener('account_error', fail('Dafür ist Spotify Premium nötig.'));
       player.addListener('playback_error', e => { lastError = new Error('Wiedergabefehler: ' + e.message); });

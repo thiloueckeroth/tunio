@@ -60,3 +60,5 @@ input[type=text] { width: 100%; min-width: 0; padding: 11px; background: var(--b
 #ranking { list-style: none; padding: 0; margin: 20px 0 0; text-align: left; }
 #ranking li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 #ranking li:first-child { color: var(--accent); font-size: 1.2rem; }
+#decadeBox { margin-top: 12px; }
+#decade { margin-top: 6px; }

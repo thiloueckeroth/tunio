@@ -2,10 +2,11 @@ import * as local from './local.js';
 import * as spotify from './spotify.js';
 import * as L from './logic.js';
 import * as speech from './speech.js';
+import { parseDecade, decadeCategory } from './categories.js';
 
 const $ = id => document.getElementById(id);
 const ROUNDS = 10, PER_PLAYER = 5, MAX_PLAYERS = 8, TRIES = 2;
-const set = Object.assign({ source: 'local', category: 'all', seconds: 3, position: 'start', answer: 'choice', mode: 'solo', players: ['Spieler 1', 'Spieler 2'], lang: 'de-DE' }, JSON.parse(localStorage.getItem('settings') || '{}'));
+const set = Object.assign({ source: 'local', category: 'all', seconds: 3, position: 'start', answer: 'choice', mode: 'solo', players: ['Spieler 1', 'Spieler 2'], lang: 'de-DE', decade: '1970' }, JSON.parse(localStorage.getItem('settings') || '{}'));
 const save = () => localStorage.setItem('settings', JSON.stringify(set));
 const src = () => set.source === 'spotify' ? spotify : local;
 let cats = [], game = null, catLoad = 0;
@@ -40,6 +41,8 @@ function renderHome() {
   renderPlayers();
   if (cats.length && !cats.some(c => c.id === set.category)) set.category = cats[0].id;
   choices($('categories'), cats.map(c => [c.id, c.name + (c.count ? ` (${c.count})` : '')]), set.category, v => { set.category = v; });
+  $('decadeBox').hidden = set.category !== 'decade';
+  if (document.activeElement !== $('decade')) $('decade').value = set.decade;
   const sp = set.source === 'spotify', on = spotify.connected();
   $('localBox').hidden = sp;
   $('spotifyBox').hidden = !sp;
@@ -78,9 +81,11 @@ const refresh = guard(async () => {
   $('clear').hidden = !all.length;
   const list = set.source === 'spotify' && !spotify.connected() ? [] : await src().categories();
   if (my !== catLoad) return;
-  cats = list;
+  cats = list.length ? [...list, { id: 'decade', name: 'Jahrzehnt eingeben …' }] : [];
   renderHome();
 });
+
+$('decade').oninput = e => { set.decade = e.target.value.trim(); save(); };
 
 $('files').onchange = guard(async e => {
   const files = [...e.target.files];
@@ -106,7 +111,12 @@ $('start').onclick = guard(async () => {
   $('start').disabled = true;
   message('Lieder werden geladen …', false);
   try {
-    const cat = cats.find(c => c.id === set.category);
+    let cat = cats.find(c => c.id === set.category);
+    if (cat.id === 'decade') {
+      const d = parseDecade(set.decade);
+      if (!d) throw new Error('Bitte ein Jahrzehnt ab 1920 eingeben, zum Beispiel 1970 oder 70er.');
+      cat = decadeCategory(d);
+    }
     const { tracks, decoys } = await src().loadTracks(cat);
     const pool = L.unique(tracks);
     if (!pool.length) throw new Error('In dieser Rubrik wurden keine Lieder gefunden.');
