@@ -71,11 +71,11 @@
   <div id="wave" aria-hidden="true"></div>
   </div>
 
-  <div class="go"><p id="worth"></p><button id="start" type="button" class="btn big">Spiel starten</button></div>
+  <div class="go"><p id="worth"></p><button id="start" type="button" class="btn big">Spiel starten</button><button id="newGame" type="button" class="link" hidden>Neues Spiel beginnen</button></div>
 </section>
 
 <section id="play" hidden>
-  <header><button id="quit" type="button" class="link">Beenden</button><strong id="score"></strong></header>
+  <header><button id="quit" type="button" class="link">‹ Zurück</button><strong id="score"></strong></header>
   <p id="progress" class="sub"></p>
   <div id="board" hidden></div>
   <p id="turn" aria-live="polite" hidden></p>
@@ -105,8 +105,9 @@
 <section id="result" hidden>
   <h1 id="finalScore"></h1><p id="finalText"></p><p id="best" class="sub"></p>
   <ol id="ranking" hidden></ol>
-  <button id="again" type="button" class="btn big">Noch eine Runde</button>
-  <button id="home2" type="button" class="link">Einstellungen ändern</button>
+  <button id="again" type="button" class="btn big">Noch eine Runde, Punkte bleiben</button>
+  <button id="newGame2" type="button" class="link">Neues Spiel beginnen</button>
+  <button id="home2" type="button" class="link">‹ Zurück</button>
 </section>
 </main>
 <script type="module" src="js/app.js"></script>

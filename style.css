@@ -72,8 +72,12 @@ select.on { background: var(--tanne); color: var(--creme); }
 #play header { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
 #score { font-size: 1.15rem; }
 #play > .sub { text-align: center; }
-#board { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; color: var(--dim); overflow-wrap: anywhere; }
-#board .now { color: #fff; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 3px; }
+#score { padding: 5px 14px; background: var(--mint); color: var(--tanne); border-radius: 99px; }
+#score:empty { display: none; }
+#board { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; }
+#board span { padding: 4px 12px; background: var(--card); color: var(--creme); border-radius: 99px; overflow-wrap: anywhere; }
+#board b { margin-left: 4px; font-size: 1.1rem; }
+#board .now { background: var(--mint); color: var(--tanne); font-weight: 700; }
 #turn { min-height: 1.3em; text-align: center; font-size: 1.7rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
 #disc { position: relative; width: 236px; height: 236px; margin: 14px auto 12px; }
 #playClip { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: var(--vinyl); color: #fff; font-size: .95rem; font-weight: 750; line-height: 1.2; white-space: pre-line; isolation: isolate; }
@@ -148,3 +152,5 @@ select.on { background: var(--tanne); color: var(--creme); }
 #tabs [aria-selected=true] { background: var(--tanne); color: var(--creme); }
 #panelMusic h2:first-child, #panelRules h2:first-child { margin-top: 12px; }
 html, body { overflow-anchor: none; } /* sonst rutscht die Seite, wenn das Spielerfeld aufklappt */
+.go #newGame { display: block; margin: 4px auto -6px; }
+#result .link { display: block; margin: 8px auto 0; }
