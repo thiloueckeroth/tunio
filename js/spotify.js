@@ -102,7 +102,7 @@ export function connectPlayer() {
   return connecting ||= new Promise((ok, no) => {
     const timer = setTimeout(() => no(new Error('Der Spotify-Player antwortet nicht. Werbeblocker aus? Premium aktiv?')), 20000);
     const start = () => {
-      player = new Spotify.Player({ name: 'Beatbuster', volume: 0.8, getOAuthToken: cb => access().then(cb, no) });
+      player = new Spotify.Player({ name: 'Tunio', volume: 0.8, getOAuthToken: cb => access().then(cb, no) });
       player.addListener('ready', e => { device = e.device_id; clearTimeout(timer); ok(); });
       player.addListener('not_ready', () => { device = null; });
       const fail = text => e => { clearTimeout(timer); lastError = new Error(text + ' ' + (e?.message || '')); no(lastError); };

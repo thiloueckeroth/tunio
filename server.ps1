@@ -4,7 +4,7 @@ $root = $PSScriptRoot
 $types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.png'='image/png'; '.webmanifest'='application/manifest+json' }
 $l = New-Object System.Net.Sockets.TcpListener ([System.Net.IPAddress]::Loopback), $Port
 $l.Start()
-Write-Host "Beatbuster laeuft: http://127.0.0.1:$Port/  (Beenden: Fenster schliessen)"
+Write-Host "Tunio laeuft: http://127.0.0.1:$Port/  (Beenden: Fenster schliessen)"
 if ($Open) { Start-Process "http://127.0.0.1:$Port/" }
 while ($true) {
   $c = $l.AcceptTcpClient()

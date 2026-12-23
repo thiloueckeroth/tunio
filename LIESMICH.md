@@ -1,9 +1,9 @@
-# Beatbuster
+# Tunio
 
 Web-App ohne Installation und ohne Zusatzprogramme, für Android, iPhone und PC.
 
 ## Am PC testen
-`Beatbuster starten.cmd` doppelklicken. Der Browser öffnet http://127.0.0.1:8765/
+`Tunio starten.cmd` doppelklicken. Der Browser öffnet http://127.0.0.1:8765/
 
 ## Aufs Handy bringen
 1. Den Ordner bei einem Anbieter mit https-Adresse hochladen.
@@ -32,10 +32,10 @@ Die Stimme wird vom Dienst des Browsers erkannt (meist Google oder Apple) und br
 - Buzzer: Alle hören dasselbe Lied, wer zuerst drückt, antwortet. Bei falscher Antwort raten die anderen weiter.
 
 ## Veröffentlichen mit GitHub Pages
-1. Auf https://github.com/new ein leeres, öffentliches Repository `beatbuster` anlegen (ohne README).
+1. Auf https://github.com/new ein leeres, öffentliches Repository `tunio` anlegen (ohne README).
 2. In diesem Ordner, mit dem eigenen GitHub-Namen statt `NAME`:
-   `git remote add origin https://github.com/NAME/beatbuster.git`
+   `git remote add origin https://github.com/NAME/tunio.git`
    `git push -u origin main`
 3. Im Repository: Settings > Pages > Deploy from a branch > `main` und `/ (root)` > Save.
-4. Nach kurzer Zeit läuft das Spiel unter `https://NAME.github.io/beatbuster/`.
+4. Nach kurzer Zeit läuft das Spiel unter `https://NAME.github.io/tunio/`.
 5. Für Spotify genau diese Adresse (mit `/` am Ende) zusätzlich als Redirect URI eintragen.
