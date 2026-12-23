@@ -51,13 +51,11 @@ button:disabled { cursor: default; }
 
 .box { margin-top: 12px; padding: 14px 16px; background: var(--card); border-radius: 12px; overflow-wrap: anywhere; }
 .box ol { padding-left: 1.2em; }
-.box code { padding: 2px 6px; background: var(--rosa); border-radius: 5px; user-select: all; }
 input[type=text], select { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; background: var(--creme); color: var(--tanne); border: 2px solid var(--tanne); border-radius: 10px; }
 input::placeholder { color: #5c7468; opacity: 1; }
 select { margin-top: 6px; text-overflow: ellipsis; }
 select.on { background: var(--tanne); color: var(--creme); }
 #decade { margin-top: 6px; }
-#clientId { margin-bottom: 10px; }
 #players > div { display: flex; gap: 6px; margin-top: 8px; }
 
 .btn { display: inline-block; position: relative; min-height: 48px; padding: 11px 20px; background: var(--rot); color: #fff; font-weight: 750; border: 0; border-radius: 12px; text-align: center; cursor: pointer; }
@@ -133,6 +131,12 @@ select.on { background: var(--tanne); color: var(--creme); }
 #play.done #playClip { font-size: 0; }
 #play.done #arm, #play.done #hint, #play.done #turn { display: none; }
 #langs .chip[aria-pressed=true] { background: var(--mint); color: var(--tanne); }
-details { margin: 14px 0 6px; }
-summary { min-height: 32px; cursor: pointer; font-size: .92rem; font-weight: 650; }
-details input { margin-top: 8px; }
+
+/* Zwei Bereiche der Startseite, bleiben beim Scrollen oben stehen */
+#tabs { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px -16px 0; padding: calc(8px + env(safe-area-inset-top)) 16px 10px; background: var(--rosa); }
+#tabs button { display: flex; flex-direction: column; min-height: 78px; padding: 9px 12px; text-align: left; line-height: 1.2; background: var(--creme); color: var(--tanne); border: 2px solid var(--tanne); border-radius: 12px; }
+#tabs b { font-size: 1.1rem; font-weight: 800; letter-spacing: -.01em; }
+#tabs span { margin-top: 3px; font-size: .85rem; overflow-wrap: anywhere; }
+#tabs [aria-selected=true] { background: var(--tanne); color: var(--creme); }
+#panelMusic h2:first-child, #panelRules h2:first-child { margin-top: 12px; }
+html, body { overflow-anchor: none; } /* sonst rutscht die Seite, wenn das Spielerfeld aufklappt */

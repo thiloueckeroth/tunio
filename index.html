@@ -18,6 +18,12 @@
   <h1><svg id="logo" viewBox="0 0 402 104" role="img" aria-label="Tunio"><path class="letters" d="M0 13.5H78M39 13.5V104M104 2V64a28 28 0 0 0 56 0V2M192 104V40a28 28 0 0 1 56 0V104M282 2V104"/><circle cx="350" cy="52" r="51" fill="#17110f"/><g fill="none" stroke="#5a4a45" stroke-width="1.5"><circle cx="350" cy="52" r="44"/><circle cx="350" cy="52" r="37"/><circle cx="350" cy="52" r="30"/></g><circle cx="350" cy="52" r="20" fill="#d1261d"/><circle cx="350" cy="52" r="4" fill="#f6c3cf"/></svg></h1>
   <p class="sub">Erkennst du das Lied nach einer Sekunde?</p>
 
+  <div id="tabs" role="tablist" aria-label="Einstellungen">
+    <button id="tabMusic" type="button" role="tab" aria-controls="panelMusic"><b>Musik</b><span id="sumMusic"></span></button>
+    <button id="tabRules" type="button" role="tab" aria-controls="panelRules"><b>Spielregeln</b><span id="sumRules"></span></button>
+  </div>
+
+  <div id="panelMusic" role="tabpanel" aria-labelledby="tabMusic">
   <div id="catBox" hidden>
     <h2>Welche Musik?</h2>
     <div id="categories" class="sleeves"></div>
@@ -38,16 +44,14 @@
     <div id="spSetup">
       <p>Du brauchst Spotify Premium, und dein Konto muss für Tunio freigeschaltet sein.</p>
       <button id="connect" type="button" class="btn">Mit Spotify verbinden</button>
-      <details>
-        <summary>Eigene Spotify-App verwenden</summary>
-        <p class="small">Nur nötig, wenn du im <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify-Dashboard</a> eine eigene App angelegt hast. Redirect URI:<br><code id="redirect"></code></p>
-        <input id="clientId" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Eigene Spotify Client-ID" placeholder="Eigene Client-ID">
-      </details>
       <p class="small">Nur zum privaten Ausprobieren: Spotifys Regeln erlauben keine Quizspiele.</p>
     </div>
     <div id="spOn"><p>Mit Spotify verbunden</p><button id="disconnect" type="button" class="link">Trennen</button></div>
   </div>
 
+  </div>
+
+  <div id="panelRules" role="tabpanel" aria-labelledby="tabRules" hidden>
   <h2>Wer spielt?</h2>
   <div id="modes" class="seg"></div>
   <div id="playersBox" class="box" hidden>
@@ -65,6 +69,7 @@
   <h2>Welche Stelle?</h2>
   <div id="positions" class="seg"></div>
   <div id="wave" aria-hidden="true"></div>
+  </div>
 
   <div class="go"><p id="worth"></p><button id="start" type="button" class="btn big">Spiel starten</button></div>
 </section>

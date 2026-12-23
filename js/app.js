@@ -28,6 +28,19 @@ function choices(el, items, current, pick) {
   }));
 }
 
+// Startseite: zwei Bereiche, beide Knoepfe zeigen die aktuelle Einstellung
+let tab = 'Music';
+function renderTabs() {
+  for (const t of ['Music', 'Rules']) { $('panel' + t).hidden = t !== tab; $('tab' + t).setAttribute('aria-selected', t === tab); }
+  const cat = cats.find(c => c.id === set.category), dec = parseDecade(set.decade);
+  $('sumMusic').textContent = !cat ? 'Noch einrichten' : cat.id === 'decade' ? (dec ? decadeCategory(dec).name : 'Jahrzehnt fehlt') : cat.name;
+  const who = set.mode === 'solo' ? 'Allein' : `${set.mode === 'buzz' ? 'Buzzer' : 'Reihum'} zu ${set.players.length}`;
+  $('sumRules').textContent = [who, set.answer === 'pro' ? 'Profi' : 'Auswahl', set.seconds + ' Sek.', L.POSITIONS[set.position].name].join('\u00a0· ');
+}
+function openTab(t) { tab = t; renderTabs(); if ($('tabs').getBoundingClientRect().top <= 0) scrollTo(0, $('panel' + t).offsetTop - $('tabs').offsetHeight); }
+$('tabMusic').onclick = () => openTab('Music');
+$('tabRules').onclick = () => openTab('Rules');
+
 function renderHome() {
   choices($('sources'), [['local', 'Eigene Musik'], ['spotify', 'Spotify']], set.source, v => { set.source = v; cats = []; refresh(); });
   choices($('durations'), Object.entries(L.DURATIONS).reverse().map(([s, d]) => [s, `${d.name}\n${s} Sek.`]), set.seconds, v => { set.seconds = +v; });
@@ -63,6 +76,7 @@ function renderHome() {
   $('catBox').hidden = !cats.length;
   $('start').disabled = !cats.length;
   $('worth').textContent = `Bis zu ${L.points(set.seconds, set.position, 0, set.answer === 'pro')} Punkte pro Lied`;
+  renderTabs();
 }
 
 // Zeigt am Lied, welche Stelle gespielt wird und wie lang (nicht massstabsgetreu)
@@ -90,6 +104,7 @@ function renderPlayers() {
     return row;
   }));
   $('addPlayer').hidden = set.players.length >= MAX_PLAYERS;
+  renderTabs();
 }
 $('addPlayer').onclick = () => {
   let n = set.players.length + 1;
@@ -110,7 +125,7 @@ const refresh = guard(async () => {
 });
 
 $('lists').onchange = e => { set.category = e.target.value || 'all'; save(); renderHome(); };
-$('decade').oninput = e => { set.decade = e.target.value.trim(); save(); };
+$('decade').oninput = e => { set.decade = e.target.value.trim(); save(); renderTabs(); };
 
 $('files').onchange = guard(async e => {
   const files = [...e.target.files];
@@ -121,14 +136,7 @@ $('files').onchange = guard(async e => {
 });
 $('clear').onclick = guard(async () => { if (confirm('Alle Lieder aus dem Spiel entfernen? Deine Originaldateien bleiben erhalten.')) { await local.clear(); await refresh(); } });
 
-$('redirect').textContent = spotify.redirectUri();
-$('clientId').value = spotify.customClient() || '';
-$('connect').onclick = guard(async () => {
-  const id = $('clientId').value.trim();
-  if (id && !/^[0-9a-f]{32}$/i.test(id)) throw new Error('Die Client-ID besteht aus 32 Zeichen (Ziffern und a bis f).');
-  spotify.customClient(id || null);
-  await spotify.login();
-});
+$('connect').onclick = guard(() => spotify.login());
 $('disconnect').onclick = () => { spotify.logout(); cats = []; refresh(); };
 
 $('start').onclick = guard(async () => {
@@ -139,6 +147,7 @@ $('start').onclick = guard(async () => {
     let cat = cats.find(c => c.id === set.category);
     if (cat.id === 'decade') {
       const d = parseDecade(set.decade);
+      if (!d) openTab('Music');
       if (!d) throw new Error('Bitte ein Jahrzehnt ab 1920 eingeben, zum Beispiel 1970 oder 70er.');
       cat = decadeCategory(d);
     }

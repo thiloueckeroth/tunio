@@ -7,9 +7,7 @@ const store = (k, v) => v === undefined ? localStorage.getItem('sp_' + k) : v ==
 
 export const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
 // Kennung der Spotify-App "Tunio". Kein Geheimnis: PKCE braucht kein Client Secret, und nur freigeschaltete Konten kommen hinein.
-const DEFAULT_CLIENT = '1f93894fe7e14079ad7aeade1c0dbe7d';
-export const customClient = v => store('client', v);
-const clientId = () => store('client') || DEFAULT_CLIENT;
+const CLIENT = '1f93894fe7e14079ad7aeade1c0dbe7d';
 export const connected = () => !!store('refresh');
 export function logout() { ['access', 'refresh', 'exp'].forEach(k => store(k, null)); player?.disconnect(); player = device = null; }
 
@@ -22,12 +20,12 @@ export async function login() {
   sessionStorage.sp_verifier = verifier; sessionStorage.sp_state = state;
   const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   location.href = AUTH + '/authorize?' + new URLSearchParams({
-    client_id: clientId(), response_type: 'code', redirect_uri: redirectUri(), scope: SCOPES,
+    client_id: CLIENT, response_type: 'code', redirect_uri: redirectUri(), scope: SCOPES,
     state, code_challenge_method: 'S256', code_challenge: challenge });
 }
 
 async function token(params) {
-  const r = await fetch(AUTH + '/api/token', { method: 'POST', body: new URLSearchParams({ client_id: clientId(), ...params }) });
+  const r = await fetch(AUTH + '/api/token', { method: 'POST', body: new URLSearchParams({ client_id: CLIENT, ...params }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     if (j.error === 'invalid_grant') logout();
