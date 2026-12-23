@@ -18,6 +18,13 @@
   <h1>Tunio</h1>
   <p class="sub">Erkennst du das Lied nach einer Sekunde?</p>
 
+  <div id="catBox" hidden>
+    <h2>Welche Musik?</h2>
+    <div id="categories" class="chips"></div>
+    <div id="decadeBox" hidden><label for="decade">Welches Jahrzehnt?</label><input id="decade" type="text" inputmode="numeric" maxlength="12" placeholder="z. B. 1970" autocomplete="off"></div>
+    <div id="listBox" hidden><label for="lists">Oder eigene Playlist</label><select id="lists"></select></div>
+  </div>
+
   <h2>Musikquelle</h2>
   <div id="sources" class="chips"></div>
 
@@ -58,8 +65,6 @@
   <div id="durations" class="chips"></div>
   <h2>Welche Stelle?</h2>
   <div id="positions" class="chips"></div>
-  <div id="catBox"><h2>Rubrik</h2><div id="categories" class="chips"></div>
-    <div id="decadeBox" hidden><label for="decade">Welches Jahrzehnt?</label><input id="decade" type="text" inputmode="numeric" maxlength="12" placeholder="z. B. 1970" autocomplete="off"></div></div>
 
   <div class="go"><p id="worth"></p><button id="start" type="button" class="btn big">Spiel starten</button></div>
 </section>

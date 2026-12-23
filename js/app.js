@@ -40,8 +40,19 @@ function renderHome() {
   $('modeInfo').textContent = set.mode === 'buzz' ? 'Alle hören dasselbe Lied. Wer zuerst drückt, antwortet.' : `Das Handy geht herum, jeder bekommt bis zu ${PER_PLAYER} eigene Lieder.`;
   renderPlayers();
   if (cats.length && !cats.some(c => c.id === set.category)) set.category = cats[0].id;
-  choices($('categories'), cats.map(c => [c.id, c.name + (c.count ? ` (${c.count})` : '')]), set.category, v => { set.category = v; });
+  choices($('categories'), cats.filter(c => !c.playlist).map(c => [c.id, c.name + (c.count ? ` (${c.count})` : '')]), set.category, v => { set.category = v; });
   $('decadeBox').hidden = set.category !== 'decade';
+  const lists = cats.filter(c => c.playlist);
+  $('listBox').hidden = !lists.length;
+  const group = (label, items) => {
+    const g = document.createElement('optgroup');
+    g.label = label;
+    g.append(...items.map(c => new Option(c.name, c.id)));
+    return items.length ? [g] : [];
+  };
+  $('lists').replaceChildren(new Option('Playlist wählen …', ''), ...group('Meine Playlists', lists.filter(c => c.own)), ...group('Playlists, denen ich folge', lists.filter(c => !c.own)));
+  $('lists').value = lists.some(c => c.id === set.category) ? set.category : '';
+  $('lists').classList.toggle('on', !!$('lists').value);
   if (document.activeElement !== $('decade')) $('decade').value = set.decade;
   const sp = set.source === 'spotify', on = spotify.connected();
   $('localBox').hidden = sp;
@@ -85,6 +96,7 @@ const refresh = guard(async () => {
   renderHome();
 });
 
+$('lists').onchange = e => { set.category = e.target.value || 'all'; save(); renderHome(); };
 $('decade').oninput = e => { set.decade = e.target.value.trim(); save(); };
 
 $('files').onchange = guard(async e => {

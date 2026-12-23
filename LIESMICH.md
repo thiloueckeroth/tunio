@@ -20,7 +20,7 @@ Rubriken entstehen aus Genre und Jahr in den Dateien, sonst gilt der Dateiname `
 
 Nötig ist Spotify Premium (kein reines Handy-Abo), höchstens 5 freigeschaltete Nutzer.
 Spotifys Regeln untersagen Quizspiele: nur privat ausprobieren, Spotify kann den Zugang sperren.
-Für eine Top 40 die Lieder in eine eigene Spotify-Playlist legen, sie erscheint als Rubrik.
+Für eine Top 40 die Lieder in eine eigene Spotify-Playlist legen, sie erscheint im Auswahlfeld unter den Rubriken.
 
 ## Profimodus
 Keine Vorschläge: Lösung ins Mikrofon sagen oder eintippen, zwei Versuche.

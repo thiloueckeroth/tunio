@@ -60,5 +60,7 @@ input[type=text] { width: 100%; min-width: 0; padding: 11px; background: var(--b
 #ranking { list-style: none; padding: 0; margin: 20px 0 0; text-align: left; }
 #ranking li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 #ranking li:first-child { color: var(--accent); font-size: 1.2rem; }
-#decadeBox { margin-top: 12px; }
+#decadeBox, #listBox { margin-top: 14px; }
 #decade { margin-top: 6px; }
+select { width: 100%; min-height: 48px; margin-top: 6px; padding: 10px 12px; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 9px; text-overflow: ellipsis; }
+select.on { border-color: var(--accent); }

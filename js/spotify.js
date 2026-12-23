@@ -69,9 +69,19 @@ const toTrack = t => t && t.type === 'track' && t.uri && !t.is_local && t.is_pla
   year: parseInt(t.album?.release_date) || null, duration: t.duration_ms / 1000,
   cover: t.album?.images?.[0]?.url, link: t.external_urls?.spotify } : null;
 
+async function playlists() {
+  const me = (await api('/me'))?.id, all = [];
+  for (let offset = 0; offset < 500; offset += 50) {
+    const page = await api(`/me/playlists?limit=50&offset=${offset}`);
+    all.push(...(page?.items || []).filter(Boolean));
+    if (!page?.next) break;
+  }
+  return all.map(p => ({ id: 'pl:' + p.id, name: p.name || 'Ohne Namen', playlist: p.id, own: p.collaborative || p.owner?.id === me }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+
 export async function categories() {
-  const lists = await api('/me/playlists?limit=50').catch(() => null);
-  return [...CATEGORIES, ...(lists?.items || []).filter(Boolean).map(p => ({ id: 'pl:' + p.id, name: '♫ ' + p.name, playlist: p.id }))];
+  return [...CATEGORIES, ...await playlists().catch(e => { console.warn(e); return []; })];
 }
 
 // Hoerspiele, Zwischenstuecke und Karaoke sind keine ratbaren Lieder
