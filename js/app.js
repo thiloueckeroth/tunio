@@ -209,6 +209,7 @@ const now = g => L.points(g.seconds, g.position, Math.max(0, g.plays - 1), g.pro
 function renderPlay() {
   const g = game, multi = g.mode !== 'solo', open = g.who === null, can = g.plays > 0 && !g.done && !open;
   $('play').classList.toggle('done', g.done);
+  $('play').classList.toggle('pro', g.pro);
   $('score').textContent = multi ? '' : g.players[0].score + ' Punkte';
   $('turn').hidden = !multi;
   $('turn').textContent = g.done ? '' : open ? (g.plays ? 'Wer weiß es?' : 'Finger an die Buzzer!') : g.players[g.who].name + (g.mode === 'buzz' ? ' antwortet' : ' ist dran');
@@ -232,7 +233,7 @@ function renderPlay() {
   $('proBox').hidden = !g.pro || open || g.done;
   $('mic').hidden = !speech.supported;
   $('mic').disabled = !can;
-  $('mic').textContent = g.listening ? '● Ich höre zu … (fertig)' : '🎤 Lösung sagen';
+  $('mic').textContent = g.listening ? 'Ich höre zu …\nTippen, wenn fertig' : 'Lösung\nsagen';
   $('mic').classList.toggle('on', g.listening);
   $('typed').disabled = $('send').disabled = !can || g.listening;
   choices($('langs'), [['de-DE', 'Deutsch'], ['en-US', 'Englisch']], set.lang, v => { set.lang = v; renderPlay(); });

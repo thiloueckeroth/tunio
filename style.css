@@ -110,7 +110,15 @@ select.on { background: var(--tanne); color: var(--creme); }
 .buzzer:not(:disabled):active { transform: translateY(6px); box-shadow: none; }
 #buzzers .buzzer:disabled { background: var(--card); color: #cfe3d9; box-shadow: none; }
 #proBox { margin-top: 16px; }
-#mic.on { background: var(--creme); color: var(--rot); }
+#mic { display: grid; place-content: center; width: 204px; height: 204px; min-height: 0; margin: 4px auto 22px; padding: 20px; border-radius: 50%; border: 0; font-size: 1.55rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; white-space: pre-line; box-shadow: 0 10px 0 #7e130d; }
+#mic[hidden] { display: none; }
+#mic:not(:disabled):active { transform: translateY(8px); box-shadow: 0 2px 0 #7e130d; }
+#mic.on { background: var(--creme); color: var(--rot); font-size: 1.1rem; box-shadow: 0 10px 0 #b9a999; animation: listen 1.2s ease-in-out infinite; }
+ listen { 50% { outline: 12px solid #fff4ea40; outline-offset: 0; } }
+#play.pro:not(.done) #disc { width: 204px; height: 204px; }
+#play.pro:not(.done) #arm { transform-origin: 56px 22px; height: 147px; }
+#play.pro #langs .chip { min-height: 44px; }
+#play.pro #heard { min-height: 0; }
 #langs { margin-top: 12px; }
 #heard { min-height: 1.4em; text-align: center; overflow-wrap: anywhere; }
 #typeForm { display: flex; gap: 8px; }
@@ -123,7 +131,7 @@ select.on { background: var(--tanne); color: var(--creme); }
 #ranking { list-style: none; margin: 26px 0 0; padding: 0; text-align: left; }
 #ranking li { display: flex; justify-content: space-between; gap: 12px; padding: 13px 2px; border-bottom: 2px solid #ffffff66; overflow-wrap: anywhere; }
 #ranking li:first-child { font-size: 1.35rem; font-weight: 800; }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } #disc.on #playClip::before { animation-duration: 6s; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } #disc.on #playClip::before { animation-duration: 6s; } #mic.on { animation: none; outline: 6px solid #fff4ea40; } }
 .seg .chip { white-space: pre-line; }
 .sleeves .chip:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
 /* Nach der Antwort macht die Platte Platz fuer die Aufloesung */

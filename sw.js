@@ -1,5 +1,5 @@
 // Erst Netz, dann Zwischenspeicher: immer aktuell, startet aber auch offline.
-const CACHE = 'tunio-11';
+const CACHE = 'tunio-12';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'icon-192.png', ...['app', 'local', 'spotify', 'logic', 'speech', 'tags', 'categories'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
