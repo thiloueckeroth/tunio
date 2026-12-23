@@ -39,7 +39,7 @@ function renderHome() {
   $('playersBox').hidden = set.mode === 'solo';
   $('modeInfo').textContent = set.mode === 'buzz' ? 'Alle hören dasselbe Lied. Wer zuerst drückt, antwortet.' : `Das Handy geht herum, jeder bekommt bis zu ${PER_PLAYER} eigene Lieder.`;
   renderPlayers();
-  if (cats.length && !cats.some(c => c.id === set.category)) set.category = cats[0].id;
+  if (cats.length && !cats.some(c => c.id === set.category)) set.category = 'all';
   choices($('categories'), cats.filter(c => !c.playlist).map(c => [c.id, c.name + (c.count ? ` (${c.count})` : '')]), set.category, v => { set.category = v; });
   $('decadeBox').hidden = set.category !== 'decade';
   const lists = cats.filter(c => c.playlist);
@@ -92,7 +92,8 @@ const refresh = guard(async () => {
   $('clear').hidden = !all.length;
   const list = set.source === 'spotify' && !spotify.connected() ? [] : await src().categories();
   if (my !== catLoad) return;
-  cats = list.length ? [...list, { id: 'decade', name: 'Jahrzehnt eingeben …' }] : [];
+  const mixed = list.filter(c => c.mix), rest = list.filter(c => !c.mix);
+  cats = list.length ? [...rest, { id: 'decade', name: 'Jahrzehnt eingeben …' }, ...mixed] : [];
   renderHome();
 });
 

@@ -100,14 +100,14 @@ export async function loadTracks(cat) {
     const get = async (q, offset) => (await api('/search?' + new URLSearchParams({ q, type: 'track', limit: 10, offset })))?.tracks?.items || [];
     const mix = list => [...list].sort(() => Math.random() - .5);
     const plain = s => s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '');
-    if (cat.artists) {
-      // Die Suche nimmt es mit Namen nicht genau: nur Lieder behalten, an denen der Interpret beteiligt ist
-      raw = (await Promise.all(mix(cat.artists).slice(0, 8).map(async a =>
-        (await get(`artist:"${a}"`, 0)).filter(t => t?.artists?.some(x => plain(x.name).includes(plain(a))))))).flat();
-    } else {
-      const offsets = mix([0, 10, 20, 30, 40, 50, 60, 70, 80, 90]).slice(0, 6);
-      raw = (await Promise.all(offsets.map((offset, i) => get(cat.q[i % cat.q.length], offset)))).flat();
-    }
+    const pages = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+    // Die Suche nimmt es mit Namen nicht genau: nur Lieder behalten, an denen der Interpret beteiligt ist
+    const byArtist = async a => (await get(`artist:"${a}"`, 0)).filter(t => t?.artists?.some(x => plain(x.name).includes(plain(a))));
+    let jobs;
+    if (cat.mix) jobs = mix(CATEGORIES.filter(c => !c.mix)).slice(0, 10).map(c => c.artists ? byArtist(mix(c.artists)[0]) : get(mix(c.q)[0], mix(pages.slice(0, 6))[0]));
+    else if (cat.artists) jobs = mix(cat.artists).slice(0, 8).map(byArtist);
+    else jobs = mix(pages).slice(0, 6).map((offset, i) => get(cat.q[i % cat.q.length], offset));
+    raw = (await Promise.all(jobs)).flat();
     if (raw.length < 10 && cat.q) raw.push(...(await Promise.all(cat.q.map(q => get(q, 0)))).flat());
     raw = raw.filter(t => t && !NO_SONG.test(t.name));
   }

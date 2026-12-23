@@ -3,7 +3,6 @@
 const hits = (from, to) => [`genre:pop year:${from}-${to}`, `genre:rock year:${from}-${to}`];
 const now = new Date().getFullYear();
 export const CATEGORIES = [
-  { id: 'all', name: 'Alles', q: [...hits(1965, 1984), ...hits(1985, 2004), ...hits(2005, now)] },
   { id: 'hits', name: 'Aktuelle Hits', q: [`genre:pop year:${now - 1}-${now}`], years: [now - 1, now] },
   { id: 'pop', name: 'Pop', q: ['genre:pop'], genre: /pop|top 40/i },
   { id: 'rock', name: 'Rock', q: ['genre:rock', 'genre:"classic rock"'], genre: /rock|grunge|punk|alternativ/i },
@@ -20,7 +19,8 @@ export const CATEGORIES = [
   { id: 'metal', name: 'Metal', q: ['genre:metal'], genre: /metal/i },
   { id: 'country', name: 'Country', q: ['genre:country'], genre: /country/i },
   { id: 'reggae', name: 'Reggae', q: ['genre:reggae'], genre: /reggae|\bska\b|dancehall/i },
-  { id: 'film', name: 'Filmmusik', q: ['genre:soundtrack year:1960-1995', 'genre:soundtrack year:1996-2010', 'genre:soundtrack year:2011-2022'], genre: /soundtrack|film|score|musical/i }
+  { id: 'film', name: 'Filmmusik', q: ['genre:soundtrack year:1960-1995', 'genre:soundtrack year:1996-2010', 'genre:soundtrack year:2011-2022'], genre: /soundtrack|film|score|musical/i },
+  { id: 'all', name: 'Mix aus allem', mix: true } // zieht aus allen anderen Rubriken
 ];
 
 export function matches(cat, t) {
